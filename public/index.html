@@ -18,34 +18,45 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg: #100d12;
-    --surface: #1a141d;
-    --surface2: #251d28;
-    --border: #453443;
-    --accent: #f3bacb;
-    --accent2: #d9b7ec;
-    --accent3: #c184ab;
-    --text: #f6ebf0;
-    --muted: #bfaebd;
-    --green: #9dd8c0;
-    --red: #e4869d;
-    --orange: #e9b38e;
-    --blue: #a5b9e0;
-    --purple: #c6a8e4;
-    --panel: linear-gradient(145deg, #30232e 0%, #1c151f 48%, #17121b 100%);
-    --primary: linear-gradient(135deg, #ffe1df, #dda2c0 72%);
-    --ink: #2b1724;
-    --ring-start: #ffe0db;
-    --ring-end: #dd8fb1;
+    --bg: #101e27;
+    --surface: #172a34;
+    --surface2: #c2e7ed13;
+    --border: #b5d5de48;
+    --accent: #b0e4de;
+    --accent2: #b1d7f0;
+    --accent3: #e5b2c5;
+    --text: #f1f8fa;
+    --muted: #bed2d9;
+    --green: #91d2bd;
+    --red: #e695af;
+    --orange: #e5b792;
+    --blue: #9bc7e5;
+    --purple: #bdbae2;
+    --panel: linear-gradient(145deg, #56737d66, #1c333ed9 58%, #142932e8);
+    --primary: linear-gradient(135deg, #d3f3eb, #8bc2ca 85%);
+    --ink: #133039;
+    --ring-start: #ccf4eb;
+    --ring-end: #73b6cf;
+    --glass-highlight: #e6fbff42;
+    --glass-shadow: #03101844;
+    --glass-glow: #91d9e34d;
+    --glass-hover: #b5e8ec88;
+    --glass-rail: linear-gradient(160deg, #2e4b57cc, #112630e8);
+    --glass-active: linear-gradient(115deg, #80c0c966, #76a7c22b);
+    --glass-core: radial-gradient(circle at 50% 100%, #335964, #142a34 76%);
+    --glass-target: #78b3cd40;
+    --glass-focus: #85cfc445;
+    --glass-backdrop:
+      radial-gradient(ellipse at 75% -16%, #789ca9 0%, transparent 50%),
+      radial-gradient(ellipse at 0% 72%, #3e7279 0%, transparent 57%),
+      radial-gradient(ellipse at 96% 65%, #567082 0%, transparent 48%),
+      linear-gradient(146deg, #223d49 0%, #142733 64%, #11212d);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background:
-      radial-gradient(ellipse at 73% -10%, #563345 0%, transparent 52%),
-      radial-gradient(ellipse at 100% 85%, #38283e 0%, transparent 48%),
-      var(--bg);
+    background: var(--glass-backdrop) fixed;
     color: var(--text);
     font-family: 'Syne', sans-serif;
     min-height: 100vh;
@@ -622,70 +633,71 @@
 
   :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #edf1f9;
-    --surface: #fbfaff;
-    --surface2: #e9edf8;
-    --border: #bac4dc;
-    --accent: #51468b;
-    --accent2: #5e70a4;
-    --accent3: #795d9a;
-    --text: #22283c;
-    --muted: #4e596f;
-    --green: #408779;
-    --red: #a3466b;
-    --orange: #9c603a;
-    --blue: #466697;
+    --bg: #ebf0fa;
+    --surface: #f7f9ff;
+    --surface2: #e0e9f6b8;
+    --border: #788ab254;
+    --accent: #4e4c88;
+    --accent2: #4f6d9b;
+    --accent3: #815c8c;
+    --text: #222c43;
+    --muted: #475674;
+    --green: #3b8377;
+    --red: #a44065;
+    --orange: #985d3c;
+    --blue: #425f91;
     --purple: #655096;
-    --panel: linear-gradient(145deg, #ffffff 0%, #f5f4fc 58%, #e9eefb 100%);
-    --primary: linear-gradient(135deg, #e2efff, #d1ccf3 82%);
-    --ink: #282549;
-    --ring-start: #8dc5ed;
-    --ring-end: #7961ad;
+    --panel: linear-gradient(145deg, #ffffffe6, #f3f6ffc2 54%, #e3edff91);
+    --primary: linear-gradient(135deg, #f0f8ff, #c9d8f6 60%, #d9cff4);
+    --ink: #232849;
+    --ring-start: #7bc6df;
+    --ring-end: #7362af;
+    --glass-highlight: #ffffffeb;
+    --glass-shadow: #52698f28;
+    --glass-glow: #8db0e27a;
+    --glass-hover: #758cb694;
+    --glass-rail: linear-gradient(155deg, #fbfcfff0, #e8edfbd1);
+    --glass-active: linear-gradient(115deg, #dbdcf8, #d7e8fa94);
+    --glass-core: radial-gradient(circle at 50% 100%, #dce7fa, #f9faff 76%);
+    --glass-target: #c9bdf385;
+    --glass-focus: #b0dce982;
+    --glass-backdrop:
+      radial-gradient(ellipse at 70% -12%, #e3d7f7 0%, transparent 54%),
+      radial-gradient(ellipse at 6% 65%, #d2e6fa 0%, transparent 58%),
+      radial-gradient(ellipse at 96% 82%, #d5def5 0%, transparent 48%),
+      linear-gradient(145deg, #f4f3fd, #dce8f6);
   }
 
-  [data-theme="light"] body {
-    background:
-      radial-gradient(ellipse at 61% -18%, #d7d3fa 0%, transparent 54%),
-      radial-gradient(ellipse at 100% 70%, #dceaf9 0%, transparent 58%),
-      var(--bg);
+  .card, .metric-card, .sidebar, .session-bar, .date-badge {
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+    box-shadow: inset 0 1px var(--glass-highlight), 0 10px 26px var(--glass-shadow);
   }
-  [data-theme="light"] .sidebar {
-    background: linear-gradient(167deg, #f9fbff, #e5e9f9 80%);
-    box-shadow: 6px 0 22px #52668b16;
+  .sidebar { background: var(--glass-rail); }
+  .nav-item.active {
+    background: var(--glass-active);
+    color: var(--text);
+    border-color: var(--border);
+    box-shadow: inset 0 1px var(--glass-highlight);
   }
-  [data-theme="light"] .brand-mark { box-shadow: 0 3px 14px #7286bb43; }
-  [data-theme="light"] .nav-item.active {
-    background: linear-gradient(112deg, #ddd8fa, #e7f2ff);
-    color: var(--ink);
-    border-color: #9b9ece;
-    box-shadow: inset 0 1px #fff;
+  .brand-mark { box-shadow: 0 3px 14px var(--glass-glow); }
+  .card:hover { border-color: var(--glass-hover); }
+  .session-bar { background: var(--panel); }
+  .date-badge { background: var(--surface2); }
+  .target-card { background: radial-gradient(ellipse at 50% 100%, var(--glass-target), transparent 78%), var(--panel); }
+  .target-card .metric-value { color: var(--accent); }
+  .focus-card { background: radial-gradient(ellipse at 50% 100%, var(--glass-focus), transparent 78%), var(--panel); }
+  .analytics-ring, .summary-ring { --ring-glow: var(--glass-glow); }
+  .analytics-ring::before {
+    background: var(--glass-core);
+    box-shadow: 0 0 0 1px var(--glass-highlight), inset 0 0 18px var(--glass-shadow);
   }
-  [data-theme="light"] .card,
-  [data-theme="light"] .metric-card {
-    box-shadow: inset 0 1px #fff, 0 10px 26px #4c5d811b;
-  }
-  [data-theme="light"] .card:hover { border-color: #8693bf; }
-  [data-theme="light"] .session-bar { background: linear-gradient(110deg, #e1e6fb, #fafcff); }
-  [data-theme="light"] .target-card {
-    background: radial-gradient(ellipse at 50% 100%, #d7d0f6, transparent 78%), var(--panel);
-  }
-  [data-theme="light"] .target-card .metric-value { color: #51468b; }
-  [data-theme="light"] .focus-card {
-    background: radial-gradient(ellipse at 50% 100%, #d7e8f9, transparent 78%), var(--panel);
-  }
-  [data-theme="light"] .analytics-ring { --ring-glow: #8096cc55; }
-  [data-theme="light"] .analytics-ring::before {
-    background: radial-gradient(circle at 50% 100%, #e0e9fb, var(--surface) 76%);
-    box-shadow: 0 0 0 1px #fff, inset 0 0 18px #687fb72b;
-  }
-  [data-theme="light"] .work-sparkline span {
-    background: linear-gradient(#8bb9dd, #7160a7);
-  }
-  [data-theme="light"] .work-sparkline span[data-empty="true"] { background: var(--border); }
-  [data-theme="light"] .tag-high { background: #f7dce7; color: #722b49; }
-  [data-theme="light"] .tag-medium { background: #f8e8db; color: #704123; }
-  [data-theme="light"] .tag-low { background: #dce8fe; color: #2d4f81; }
-  [data-theme="light"] #nudge-overlay { background: var(--primary); color: var(--ink); }
+  .work-sparkline span { background: linear-gradient(var(--ring-start), var(--ring-end)); }
+  .work-sparkline span[data-empty="true"] { background: var(--border); }
+  .tag-high { background: #a6557b38; color: var(--red); }
+  .tag-medium { background: #ad78403b; color: var(--orange); }
+  .tag-low { background: #4775a637; color: var(--blue); }
+  #nudge-overlay { background: var(--primary); color: var(--ink); border-color: var(--glass-highlight); }
 </style>
 </head>
 <body>
@@ -1488,7 +1500,7 @@
       const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
       const totalMs = activity.length * 30000;
       let position = 0;
-      const colors = ['#f3afc1', '#c4a6e5', '#a1d3c5', '#e5b391', '#9fadd9', '#d779a5'];
+      const colors = ['var(--ring-start)', 'var(--ring-end)', 'var(--green)', 'var(--orange)', 'var(--blue)', 'var(--accent3)'];
       const segments = sortedCats.map(([, time], i) => {
         const start = position;
         position += (time / totalMs) * 100;
