@@ -485,8 +485,8 @@
 
       <div class="analytics-row">
         <div class="card">
-          <div class="card-header"><div class="card-title">Activity by Hour</div></div>
-          <p class="timeline-caption">All recorded dates · Local time · One block per hour</p>
+          <div class="card-header"><div class="card-title">Today’s Activity by Hour</div></div>
+          <p class="timeline-caption">Local time · One block per hour</p>
           <div id="timelineContainer" style="height:60px; background:var(--surface2); border-radius:12px; border:1px solid var(--border); padding:10px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px">
             No activity recorded yet.
           </div>
@@ -877,7 +877,14 @@
 
     async function refreshAnalytics() {
       if (!window.electronAPI) return;
-      const activity = await window.electronAPI.getActivity();
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 1);
+      const activity = (await window.electronAPI.getActivity()).filter(entry => {
+        const timestamp = new Date(entry.timestamp);
+        return timestamp >= start && timestamp < end;
+      });
       const categories = await window.electronAPI.getCategories();
 
       if (activity.length === 0) {
@@ -885,11 +892,12 @@
         document.getElementById('metricTargetPct').textContent = '0%';
         document.getElementById('metricFocusPct').textContent = '0%';
         document.getElementById('donutPct').textContent = '0%';
-        document.getElementById('summaryText').textContent = 'No data recorded yet.';
+        document.getElementById('summaryText').textContent = 'No activity recorded today.';
+        document.getElementById('donutChart').style.background = '';
         document.getElementById('catList').innerHTML = '';
         document.getElementById('appList').innerHTML = '';
         document.getElementById('projList').innerHTML = '';
-        document.getElementById('timelineContainer').innerHTML = 'No activity recorded yet.';
+        document.getElementById('timelineContainer').textContent = 'No activity recorded today.';
         return;
       }
 
