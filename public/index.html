@@ -542,6 +542,63 @@
   #appList { --chart-color: var(--accent2); }
   #projList { --chart-color: var(--green); }
   @media (max-width: 650px) { .planner-grid { grid-template-columns: 1fr; } }
+  .analytics-metrics .metric-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    text-align: left;
+  }
+  .analytics-metrics .metric-label {
+    margin: 0;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: normal;
+    font: 400 clamp(16px, 2vw, 21px) Georgia, serif;
+  }
+  .metric-detail { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .metric-foot { margin-top: auto; }
+  .work-sparkline {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    align-items: end;
+    gap: 3px;
+    height: 36px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+  .work-sparkline span {
+    height: var(--sample-height);
+    min-height: 2px;
+    background: linear-gradient(#e9b7db, #754962);
+    border-radius: 3px 3px 0 0;
+  }
+  .work-sparkline span[data-empty="true"] { background: var(--border); }
+  .target-track { margin-bottom: 7px; }
+  .focus-card { align-items: flex-start; }
+  .focus-card .focus-ring { align-self: center; --ring-size: 86px; }
+  .focus-card .metric-detail { text-align: center; align-self: center; }
+  .category-share-legend { display: grid; gap: 8px; list-style: none; width: 100%; margin: 0; }
+  .category-share-legend li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .category-share-legend li::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--slice-color);
+    border-radius: 50%;
+  }
+  @media (max-width: 640px) {
+    .analytics-metrics { grid-template-columns: 1fr; }
+    .analytics-metrics .metric-card { padding: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -582,7 +639,7 @@
 
         <div class="planner-grid">
           <section class="card" aria-labelledby="todayFocusTitle">
-            <div class="card-header"><h2 class="card-title" id="todayFocusTitle">Today’s Focus</h2></div>
+            <div class="card-header"><h2 class="card-title" id="todayFocusTitle">Daily Goal Progress</h2></div>
             <div class="goal-overview">
               <div class="analytics-ring goal-ring" id="goalRing">
                 <div class="ring-center">
@@ -669,20 +726,29 @@
 
     <div id="analytics-view" class="view">
       <div class="analytics-metrics">
-        <div class="metric-card">
-          <div class="metric-label">Work Hours</div>
+        <section class="metric-card" aria-labelledby="trackedTimeLabel">
+          <h2 class="metric-label" id="trackedTimeLabel">Tracked Time</h2>
           <div class="metric-value" id="metricWorkHours">0h 0m</div>
-        </div>
-        <div class="metric-card target-card">
-          <div class="metric-label">Target %</div>
+          <div class="metric-foot">
+            <div class="work-sparkline" id="workSparkline" role="img" aria-label="Tracked minutes per hour"></div>
+            <p class="metric-detail">Recorded activity by hour</p>
+          </div>
+        </section>
+        <section class="metric-card target-card" aria-labelledby="targetLabel">
+          <h2 class="metric-label" id="targetLabel">Daily Time Target</h2>
           <div class="metric-value" id="metricTargetPct">0%</div>
-        </div>
-        <div class="metric-card focus-card">
-          <div class="metric-label">Focus</div>
+          <div class="metric-foot">
+            <progress class="analytics-meter target-track" id="targetMeter" max="100" value="0" aria-label="Progress toward the eight-hour tracking target"></progress>
+            <p class="metric-detail" id="targetDetail">0h 0m of 8h tracked</p>
+          </div>
+        </section>
+        <section class="metric-card focus-card" aria-labelledby="productiveTimeLabel">
+          <h2 class="metric-label" id="productiveTimeLabel">Productive Time Share</h2>
           <div class="analytics-ring focus-ring" id="focusRing">
             <span class="ring-value" id="metricFocusPct">0%</span>
           </div>
-        </div>
+          <p class="metric-detail">Coding + Productivity time</p>
+        </section>
       </div>
 
       <div class="analytics-row">
@@ -703,7 +769,7 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-header"><div class="card-title">Summary</div></div>
+          <div class="card-header"><div class="card-title">Activity Mix</div></div>
           <div class="donut-container">
             <div class="analytics-ring summary-ring" id="donutChart">
               <div class="ring-center">
@@ -711,7 +777,8 @@
                 <div class="ring-caption">Top category share</div>
               </div>
             </div>
-            <div id="summaryText" style="font-size:13px; color:var(--muted)">No data available yet.</div>
+            <p id="summaryText" class="metric-detail">No data available yet.</p>
+            <ul class="category-share-legend" id="categoryShareLegend" aria-label="Category shares"></ul>
           </div>
         </div>
       </div>
@@ -1240,6 +1307,10 @@
         document.getElementById('metricFocusPct').textContent = '0%';
         document.getElementById('donutPct').textContent = '0%';
         document.getElementById('summaryText').textContent = 'No activity recorded today.';
+        document.getElementById('targetMeter').value = 0;
+        document.getElementById('targetDetail').textContent = '0h 0m of 8h tracked';
+        document.getElementById('categoryShareLegend').replaceChildren();
+        renderWorkSparkline([]);
         document.getElementById('donutChart').style.removeProperty('--ring-fill');
         document.getElementById('focusRing').style.removeProperty('--ring-fill');
         renderDurationBars('catList', [], 0);
@@ -1324,6 +1395,16 @@
       );
       document.getElementById('donutPct').textContent = Math.round((sortedCats[0] ? sortedCats[0][1] : 0) / totalMs * 100) + '%';
       document.getElementById('summaryText').textContent = `Top category: ${sortedCats[0] ? sortedCats[0][0] : 'None'}`;
+      document.getElementById('categoryShareLegend').replaceChildren(...sortedCats.map(([name, time], index) => {
+        const item = document.createElement('li');
+        item.style.setProperty('--slice-color', colors[index % colors.length]);
+        const label = document.createElement('span');
+        label.textContent = name;
+        const value = document.createElement('span');
+        value.textContent = `${Math.round(time / totalMs * 100)}%`;
+        item.append(label, value);
+        return item;
+      }));
 
       // Metrics
       const totalH = Math.floor(totalMs / 3600000);
@@ -1338,11 +1419,31 @@
         ? `conic-gradient(#ffe0db 0%, #dd8fb1 ${focusPct}, var(--ring-track) ${focusPct})`
         : 'var(--ring-track)';
       focusRing.style.setProperty('--ring-fill', focusFill);
-      document.getElementById('metricTargetPct').textContent = Math.round((totalMs / (8 * 3600000)) * 100) + '%';
+      const targetPercent = Math.round(totalMs / (8 * 3600000) * 100);
+      document.getElementById('metricTargetPct').textContent = `${targetPercent}%`;
+      document.getElementById('targetMeter').value = Math.min(100, targetPercent);
+      document.getElementById('targetDetail').textContent = `${totalH}h ${totalM}m of 8h tracked`;
+      renderWorkSparkline(timelineData);
 
       renderDurationBars('catList', sortedCats.slice(0, 5), totalMs, colors);
       renderDurationBars('appList', Object.entries(appCounts).sort((a, b) => b[1] - a[1]).slice(0, 5), totalMs);
       renderDurationBars('projList', Object.entries(projCounts).sort((a, b) => b[1] - a[1]).slice(0, 5), totalMs);
+    }
+
+    function renderWorkSparkline(hours) {
+      const bars = Array.from({ length: 24 }, (_, index) => {
+        const hour = hours[index];
+        const minutes = hour ? (hour.productive + hour.distraction) / 2 : 0;
+        const bar = document.createElement('span');
+        bar.dataset.empty = String(minutes === 0);
+        bar.style.setProperty('--sample-height', `${Math.min(100, minutes / 60 * 100)}%`);
+        bar.title = `${String(index).padStart(2, '0')}:00 · ${minutes} min tracked`;
+        return bar;
+      });
+      const sparkline = document.getElementById('workSparkline');
+      const totalMinutes = hours.reduce((sum, hour) => sum + (hour.productive + hour.distraction) / 2, 0);
+      sparkline.setAttribute('aria-label', `Tracked minutes by hour, ${totalMinutes} minutes total`);
+      sparkline.replaceChildren(...bars);
     }
 
     function renderDurationBars(id, entries, totalMs, colors = []) {
