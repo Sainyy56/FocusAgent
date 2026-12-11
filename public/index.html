@@ -32,7 +32,7 @@
     --orange: #e5b792;
     --blue: #9bc7e5;
     --purple: #bdbae2;
-    --panel: linear-gradient(145deg, #56737d66, #1c333ed9 58%, #142932e8);
+    --panel: linear-gradient(145deg, #c7e6ed32, #1c334070 58%, #1129359c);
     --primary: linear-gradient(135deg, #d3f3eb, #8bc2ca 85%);
     --ink: #133039;
     --ring-start: #ccf4eb;
@@ -41,22 +41,25 @@
     --glass-shadow: #03101844;
     --glass-glow: #91d9e34d;
     --glass-hover: #b5e8ec88;
-    --glass-rail: linear-gradient(160deg, #2e4b57cc, #112630e8);
+    --glass-rail: linear-gradient(160deg, #557b8b59, #0f263587);
+    --glass-tab: linear-gradient(145deg, #d6f2f21b, #16344245);
+    --glass-control: linear-gradient(145deg, #d6f2f221, #112b3a54);
     --glass-active: linear-gradient(115deg, #80c0c966, #76a7c22b);
     --glass-core: radial-gradient(circle at 50% 100%, #335964, #142a34 76%);
     --glass-target: #78b3cd40;
     --glass-focus: #85cfc445;
     --glass-backdrop:
-      radial-gradient(ellipse at 75% -16%, #789ca9 0%, transparent 50%),
-      radial-gradient(ellipse at 0% 72%, #3e7279 0%, transparent 57%),
-      radial-gradient(ellipse at 96% 65%, #567082 0%, transparent 48%),
-      linear-gradient(146deg, #223d49 0%, #142733 64%, #11212d);
+      radial-gradient(ellipse at 15% -20%, #87aeb5a6 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 85%, #58618c73 0%, transparent 52%),
+      linear-gradient(147deg, #4b7882 0%, #365e6d 32%, #203e53 70%, #1b2a42 100%);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--glass-backdrop) fixed;
+    background: var(--bg);
+    background-image: var(--glass-backdrop);
+    background-attachment: fixed;
     color: var(--text);
     font-family: 'Syne', sans-serif;
     min-height: 100vh;
@@ -647,7 +650,7 @@
     --orange: #985d3c;
     --blue: #425f91;
     --purple: #655096;
-    --panel: linear-gradient(145deg, #ffffffe6, #f3f6ffc2 54%, #e3edff91);
+    --panel: linear-gradient(145deg, #ffffffad, #f6f9ff66 56%, #dce9f85c);
     --primary: linear-gradient(135deg, #f0f8ff, #c9d8f6 60%, #d9cff4);
     --ink: #232849;
     --ring-start: #7bc6df;
@@ -656,16 +659,17 @@
     --glass-shadow: #52698f28;
     --glass-glow: #8db0e27a;
     --glass-hover: #758cb694;
-    --glass-rail: linear-gradient(155deg, #fbfcfff0, #e8edfbd1);
+    --glass-rail: linear-gradient(155deg, #ffffff9e, #e8edf962);
+    --glass-tab: linear-gradient(145deg, #ffffff94, #e4ecf952);
+    --glass-control: linear-gradient(145deg, #ffffffbc, #e1eafa70);
     --glass-active: linear-gradient(115deg, #dbdcf8, #d7e8fa94);
     --glass-core: radial-gradient(circle at 50% 100%, #dce7fa, #f9faff 76%);
     --glass-target: #c9bdf385;
     --glass-focus: #b0dce982;
     --glass-backdrop:
-      radial-gradient(ellipse at 70% -12%, #e3d7f7 0%, transparent 54%),
-      radial-gradient(ellipse at 6% 65%, #d2e6fa 0%, transparent 58%),
-      radial-gradient(ellipse at 96% 82%, #d5def5 0%, transparent 48%),
-      linear-gradient(145deg, #f4f3fd, #dce8f6);
+      radial-gradient(ellipse at 92% 7%, #d8caee9e 0%, transparent 49%),
+      radial-gradient(ellipse at 7% 97%, #c4e5e1bf 0%, transparent 56%),
+      linear-gradient(145deg, #f7f2f4 0%, #e2eaf7 38%, #c6dced 72%, #b9cce7 100%);
   }
 
   .card, .metric-card, .sidebar, .session-bar, .date-badge {
@@ -674,6 +678,13 @@
     box-shadow: inset 0 1px var(--glass-highlight), 0 10px 26px var(--glass-shadow);
   }
   .sidebar { background: var(--glass-rail); }
+  .nav-item,
+  .nav-item:hover {
+    background: var(--glass-tab);
+    border-color: var(--border);
+    box-shadow: inset 0 1px var(--glass-highlight);
+  }
+  .nav-item:hover { border-color: var(--glass-hover); }
   .nav-item.active {
     background: var(--glass-active);
     color: var(--text);
@@ -683,7 +694,23 @@
   .brand-mark { box-shadow: 0 3px 14px var(--glass-glow); }
   .card:hover { border-color: var(--glass-hover); }
   .session-bar { background: var(--panel); }
-  .date-badge { background: var(--surface2); }
+  .date-badge,
+  .briefing-box,
+  .planner-row,
+  .project-row,
+  .cat-row,
+  .timer-btn,
+  .action-btn,
+  .task-input,
+  .priority-select,
+  .cat-input,
+  .session-select {
+    background: var(--glass-control);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px var(--glass-highlight);
+  }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  select option { background: var(--surface); color: var(--text); }
   .target-card { background: radial-gradient(ellipse at 50% 100%, var(--glass-target), transparent 78%), var(--panel); }
   .target-card .metric-value { color: var(--accent); }
   .focus-card { background: radial-gradient(ellipse at 50% 100%, var(--glass-focus), transparent 78%), var(--panel); }
