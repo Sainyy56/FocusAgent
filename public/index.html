@@ -292,20 +292,49 @@
     align-items: center;
     gap: 20px;
   }
-  .donut {
-    width: 160px; height: 160px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
+  .focus-card {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: radial-gradient(ellipse at 50% 100%, #19332e 0%, var(--surface) 72%);
   }
-  .donut-inner {
-    width: 100px; height: 100px;
-    background: var(--surface);
+  .focus-card .metric-label { margin: 0; }
+  .analytics-ring {
+    --ring-size: 142px;
+    --ring-track: var(--border);
+    --ring-fill: var(--ring-track);
+    --ring-glow: #58e2c425;
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: var(--ring-size);
+    max-width: 100%;
+    aspect-ratio: 1;
     border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 18px;
-    z-index: 2;
+    background: var(--ring-fill);
+    box-shadow: 0 0 24px var(--ring-glow);
+    isolation: isolate;
   }
+  .analytics-ring::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border-radius: inherit;
+    background: radial-gradient(circle at 50% 100%, #202530, var(--surface) 70%);
+    box-shadow: 0 0 0 1px #ffffff20, inset 0 0 18px #0005;
+    z-index: -1;
+  }
+  .focus-ring {
+    --ring-size: 104px;
+    --ring-fill: var(--ring-track);
+  }
+  .summary-ring { --ring-glow: #a092ff28; }
+  .ring-value { font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; }
+  .ring-center { text-align: center; }
+  .ring-caption { color: var(--muted); font-size: 11px; margin-top: 2px; }
 
   /* Timeline Visuals */
   .timeline-grid {
@@ -477,9 +506,11 @@
           <div class="metric-label" style="color:rgba(0,0,0,0.6)">Target %</div>
           <div class="metric-value" id="metricTargetPct">0%</div>
         </div>
-        <div class="metric-card">
-          <div class="metric-label">Focus %</div>
-          <div class="metric-value" id="metricFocusPct">0%</div>
+        <div class="metric-card focus-card">
+          <div class="metric-label">Focus</div>
+          <div class="analytics-ring focus-ring" id="focusRing">
+            <span class="ring-value" id="metricFocusPct">0%</span>
+          </div>
         </div>
       </div>
 
@@ -503,7 +534,12 @@
         <div class="card">
           <div class="card-header"><div class="card-title">Summary</div></div>
           <div class="donut-container">
-            <div class="donut" id="donutChart"><div class="donut-inner" id="donutPct">0%</div></div>
+            <div class="analytics-ring summary-ring" id="donutChart">
+              <div class="ring-center">
+                <div class="ring-value" id="donutPct">0%</div>
+                <div class="ring-caption">Top category share</div>
+              </div>
+            </div>
             <div id="summaryText" style="font-size:13px; color:var(--muted)">No data available yet.</div>
           </div>
         </div>
@@ -893,7 +929,8 @@
         document.getElementById('metricFocusPct').textContent = '0%';
         document.getElementById('donutPct').textContent = '0%';
         document.getElementById('summaryText').textContent = 'No activity recorded today.';
-        document.getElementById('donutChart').style.background = '';
+        document.getElementById('donutChart').style.removeProperty('--ring-fill');
+        document.getElementById('focusRing').style.removeProperty('--ring-fill');
         document.getElementById('catList').innerHTML = '';
         document.getElementById('appList').innerHTML = '';
         document.getElementById('projList').innerHTML = '';
@@ -963,18 +1000,17 @@
       // Render Donut
       const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
       const totalMs = activity.length * 30000;
-      let currentAngle = 0;
-      let colors = ['#40a0f0', '#40f0a0', '#f040a0', '#f09040', '#a040f0', '#f0e040'];
-
-      let gradient = 'conic-gradient(';
-      sortedCats.forEach(([name, time], i) => {
-        const pct = (time / totalMs) * 100;
-        const color = colors[i % colors.length];
-        gradient += `${color} ${currentAngle}% ${currentAngle + pct}%, `;
-        currentAngle += pct;
+      let position = 0;
+      const colors = ['#a89cff', '#68dbd3', '#f49cba', '#ffbc80', '#7eaaff', '#d5e084'];
+      const segments = sortedCats.map(([, time], i) => {
+        const start = position;
+        position += (time / totalMs) * 100;
+        const end = i === sortedCats.length - 1 ? 100 : position;
+        return `${colors[i % colors.length]} ${start}% ${end}%`;
       });
-      gradient += ')';
-      document.getElementById('donutChart').style.background = gradient;
+      document.getElementById('donutChart').style.setProperty(
+        '--ring-fill', `conic-gradient(${segments.join(', ')})`
+      );
       document.getElementById('donutPct').textContent = Math.round((sortedCats[0] ? sortedCats[0][1] : 0) / totalMs * 100) + '%';
       document.getElementById('summaryText').textContent = `Top category: ${sortedCats[0] ? sortedCats[0][0] : 'None'}`;
 
@@ -984,7 +1020,13 @@
       document.getElementById('metricWorkHours').textContent = `${totalH}h ${totalM}m`;
 
       const prodMs = sortedCats.filter(([n]) => n === 'Productivity' || n === 'Coding').reduce((a,b) => a + b[1], 0);
-      document.getElementById('metricFocusPct').textContent = Math.round((prodMs / totalMs) * 100) + '%';
+      const focusPct = Math.round((prodMs / totalMs) * 100) + '%';
+      document.getElementById('metricFocusPct').textContent = focusPct;
+      const focusRing = document.getElementById('focusRing');
+      const focusFill = prodMs
+        ? `conic-gradient(#b5ffe4 0%, #40dbab ${focusPct}, var(--ring-track) ${focusPct})`
+        : 'var(--ring-track)';
+      focusRing.style.setProperty('--ring-fill', focusFill);
       document.getElementById('metricTargetPct').textContent = Math.round((totalMs / (8 * 3600000)) * 100) + '%';
 
       // Lists
