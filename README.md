@@ -6,7 +6,7 @@ fires **native macOS notifications** every 15/30 min — even if you close the
 browser tab.
 
 ## What's in this folder
-- `server.js` — local backend: Claude API proxy + task storage + reminder loop
+- `server.js` — local backend: Gemini API proxy + task storage + reminder loop
 - `public/index.html` — your FocusAgent UI (already rewired to talk to the local server)
 - `.env.example` — copy to `.env` and add your API key
 - `tasks.json` — where tasks are stored (auto-created/updated, don't edit by hand while the server runs)
@@ -55,6 +55,23 @@ or reminders won't show.
 
 Leave this terminal window running. As long as `server.js` is alive, reminders
 fire on schedule — the browser tab can be closed.
+
+## Open the desktop app
+
+Run `npm run electron` from the project directory. Keep the local server running
+on port 3210 for tasks and Gemini chat. If the server already runs through
+LaunchAgent, you can open Electron directly.
+
+If Electron reports that it failed to install correctly, restore the executable
+and try again:
+
+```bash
+env -u ELECTRON_SKIP_BINARY_DOWNLOAD npm rebuild electron
+npm run electron
+```
+
+Run this from an interactive macOS Terminal. macOS may ask for permissions when
+the desktop app starts tracking foreground windows.
 
 ## Step 5 (optional but recommended) — Auto-start on login
 This makes the reminder server start automatically whenever you log into your Mac,

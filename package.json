@@ -2,15 +2,18 @@
   "name": "focusagent-backend",
   "version": "1.0.0",
   "description": "Local backend for FocusAgent: proxies Claude API calls and fires native macOS reminders.",
-  "main": "server.js",
+  "main": "main.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "electron": "electron ."
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.19.2"
+    "electron": "^32.0.0",
+    "express": "^4.19.2",
+    "active-win": "9.0.0"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -14,3 +14,9 @@ Thumbs.db
 *.log
 /tmp/focusagent.log
 /tmp/focusagent.error.log
+
+# Local desktop data
+/activity.json
+/active_project.json
+/categories.json
+/projects.json
