@@ -7,26 +7,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0a0f;
-    --surface: #111118;
-    --surface2: #1a1a24;
-    --border: #2a2a3a;
-    --accent: #f0e040;
-    --accent2: #40e0f0;
-    --accent3: #f040a0;
-    --text: #e8e8f0;
-    --muted: #666680;
-    --green: #40f0a0;
-    --red: #f04060;
-    --orange: #f09040;
-    --blue: #40a0f0;
-    --purple: #a040f0;
+    color-scheme: dark;
+    --bg: #100d12;
+    --surface: #1a141d;
+    --surface2: #251d28;
+    --border: #453443;
+    --accent: #f3bacb;
+    --accent2: #d9b7ec;
+    --accent3: #c184ab;
+    --text: #f6ebf0;
+    --muted: #bfaebd;
+    --green: #9dd8c0;
+    --red: #e4869d;
+    --orange: #e9b38e;
+    --blue: #a5b9e0;
+    --purple: #c6a8e4;
+    --panel: linear-gradient(145deg, #30232e 0%, #1c151f 48%, #17121b 100%);
+    --primary: linear-gradient(135deg, #ffe1df, #dda2c0 72%);
+    --ink: #2b1724;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--bg);
+    background:
+      radial-gradient(ellipse at 73% -10%, #563345 0%, transparent 52%),
+      radial-gradient(ellipse at 100% 85%, #38283e 0%, transparent 48%),
+      var(--bg);
     color: var(--text);
     font-family: 'Syne', sans-serif;
     min-height: 100vh;
@@ -34,60 +41,73 @@
     overflow: hidden;
   }
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(240,224,64,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(240,224,64,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: -1;
-  }
-
   /* --- SIDEBAR --- */
   .sidebar {
-    width: 80px;
-    background: var(--surface);
+    width: 176px;
+    background: linear-gradient(170deg, #231923, #100c14 64%);
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 24px 0;
-    gap: 32px;
+    align-items: stretch;
+    padding: 32px 14px 18px;
+    gap: 8px;
     height: 100vh;
     flex-shrink: 0;
-    z-index: 100;
   }
 
   .sidebar-logo {
-    width: 40px; height: 40px;
-    background: var(--accent);
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; color: #000;
-    font-size: 20px;
-    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 14px;
+    margin: 4px 4px 25px;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    aspect-ratio: 1;
+    border-radius: 9px;
+    background: var(--primary);
+    color: var(--ink);
+    box-shadow: 0 3px 14px #d38cad43;
   }
 
   .nav-item {
-    width: 48px; height: 48px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
     cursor: pointer;
-    transition: all 0.2s;
     color: var(--muted);
-    font-size: 20px;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    transition: background 0.2s, color 0.2s;
   }
 
+  .nav-symbol { width: 17px; text-align: center; font-size: 16px; }
   .nav-item:hover { background: var(--surface2); color: var(--text); }
-  .nav-item.active { background: var(--accent); color: #000; }
+  .nav-item.active {
+    color: #ffeaf0;
+    border-color: #ab738477;
+    background: linear-gradient(112deg, #804c67a6, #382632 88%);
+    box-shadow: inset 0 1px #ffdfec1a;
+  }
 
   /* --- MAIN CONTENT --- */
   .main-content {
     flex: 1;
-    padding: 32px 40px;
+    min-width: 0;
+    padding: 30px clamp(18px, 3vw, 42px);
     height: 100vh;
     overflow-y: auto;
     width: 100%;
@@ -144,7 +164,7 @@
     margin-bottom: 40px;
   }
 
-  .top-bar h1 { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+  .top-bar h1 { font: 400 clamp(28px, 3.8vw, 46px) Georgia, serif; letter-spacing: -0.03em; }
 
   .top-bar-right { display: flex; gap: 16px; align-items: center; }
 
@@ -155,22 +175,23 @@
     background: var(--surface);
     border: 1px solid var(--border);
     padding: 6px 12px;
-    border-radius: 6px;
+    border-radius: 999px;
   }
 
   /* --- CARDS & GRID --- */
   .card {
-    background: var(--surface);
+    background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 24px;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: inset 0 1px #ffd8e312, 0 10px 26px #08040c40;
     transition: border-color 0.2s;
     height: fit-content;
   }
 
-  .card:hover { border-color: #3a3a4a; }
+  .card:hover { border-color: #765364; }
   .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-  .card-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .card-title { font: 400 21px Georgia, serif; color: var(--text); }
 
   /* --- HOME SPECIFIC LAYOUT --- */
   .home-layout {
@@ -189,14 +210,13 @@
 
   /* --- PROJECT SESSION BAR --- */
   .session-bar {
-    background: var(--surface2);
+    background: linear-gradient(110deg, #3b2838, var(--surface));
     border: 1px solid var(--border);
     padding: 12px 20px;
     border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 24px;
     animation: slideIn 0.5s ease-out;
   }
   @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
@@ -209,7 +229,7 @@
     font-family: 'Syne', sans-serif;
   }
   .session-toggle {
-    background: var(--accent); color: #000; border: none;
+    background: var(--primary); color: var(--ink); border: none;
     padding: 6px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;
   }
 
@@ -224,7 +244,7 @@
     color: var(--text); padding: 10px; border-radius: 8px; cursor: pointer;
   }
   .add-btn {
-    background: var(--accent); color: #000; border: none;
+    background: var(--primary); color: var(--ink); border: none;
     padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;
   }
 
@@ -236,9 +256,9 @@
   .task-item .priority-tag {
     font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;
   }
-  .tag-high { background: var(--red); color: #fff; }
-  .tag-medium { background: var(--orange); color: #000; }
-  .tag-low { background: var(--blue); color: #fff; }
+  .tag-high { background: #653443; color: #ffd5df; }
+  .tag-medium { background: #594137; color: #ffe1c8; }
+  .tag-low { background: #343c54; color: #dbe5ff; }
   .task-item.done { opacity: 0.4; }
   .task-check { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 5px; cursor: pointer; }
   .task-check.checked { background: var(--green); border-color: var(--green); }
@@ -270,14 +290,19 @@
     margin-bottom: 32px;
   }
   .metric-card {
-    background: var(--surface);
+    background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 24px;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: inset 0 1px #ffd8e312, 0 10px 26px #08040c40;
     text-align: center;
   }
   .metric-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
-  .metric-value { font-size: 32px; font-weight: 800; }
+  .metric-value { font: 400 clamp(22px, 3.4vw, 38px) Georgia, serif; }
+  .target-card { background: radial-gradient(ellipse at 50% 100%, #694157, transparent 78%), var(--panel); }
+  .target-card .metric-value { color: #ffcedd; }
+  .metric-card:not(.focus-card) { display: grid; align-content: center; }
+  .metric-card { min-width: 0; }
 
   .analytics-row {
     display: grid;
@@ -299,14 +324,14 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    background: radial-gradient(ellipse at 50% 100%, #19332e 0%, var(--surface) 72%);
+    background: radial-gradient(ellipse at 50% 100%, #61384c 0%, var(--surface) 78%);
   }
   .focus-card .metric-label { margin: 0; }
   .analytics-ring {
     --ring-size: 142px;
     --ring-track: var(--border);
     --ring-fill: var(--ring-track);
-    --ring-glow: #58e2c425;
+    --ring-glow: #f5a9c94a;
     display: grid;
     place-items: center;
     position: relative;
@@ -323,7 +348,7 @@
     position: absolute;
     inset: 9px;
     border-radius: inherit;
-    background: radial-gradient(circle at 50% 100%, #202530, var(--surface) 70%);
+    background: radial-gradient(circle at 50% 100%, #372432, var(--surface) 70%);
     box-shadow: 0 0 0 1px #ffffff20, inset 0 0 18px #0005;
     z-index: -1;
   }
@@ -331,7 +356,7 @@
     --ring-size: 104px;
     --ring-fill: var(--ring-track);
   }
-  .summary-ring { --ring-glow: #a092ff28; }
+  .summary-ring { --ring-glow: #b997e33b; }
   .ring-value { font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; }
   .ring-center { text-align: center; }
   .ring-caption { color: var(--muted); font-size: 11px; margin-top: 2px; }
@@ -402,6 +427,33 @@
   }
   .cat-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .cat-input { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 6px; border-radius: 4px; flex: 1; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .task-input, .cat-input { min-width: 0; }
+  .settings-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+
+  @media (max-width: 800px) {
+    .sidebar { width: 60px; padding-inline: 8px; }
+    .sidebar-logo, .nav-item { justify-content: center; }
+    .nav-label { display: none; }
+    .analytics-row { grid-template-columns: 1fr; }
+    .analytics-metrics, .analytics-footer { gap: 12px; }
+  }
+  @media (max-width: 620px) {
+    .top-bar { align-items: flex-start; gap: 8px; flex-direction: column; margin-bottom: 24px; }
+    .session-bar { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .home-bottom, .analytics-footer { grid-template-columns: 1fr; }
+    .metric-card { padding: 12px 6px; }
+    .metric-label { font-size: 10px; }
+    .focus-ring { --ring-size: 74px; }
+    .timeline-hours { font-size: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .view, .session-bar, #nudge-overlay { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -412,12 +464,12 @@
     <button class="nudge-btn" onclick="startSessionFromNudge()">Start Session Now</button>
   </div>
 
-  <div class="sidebar">
-    <div class="sidebar-logo">F</div>
-    <div class="nav-item active" onclick="switchView('home')" title="Home">🏠</div>
-    <div class="nav-item" onclick="switchView('analytics')" title="Analytics">📈</div>
-    <div class="nav-item" onclick="switchView('settings')" title="Settings">⚙️</div>
-  </div>
+  <nav class="sidebar" aria-label="FocusAgent">
+    <div class="sidebar-logo"><span class="brand-mark" aria-hidden="true">F</span><span class="nav-label">FocusAgent</span></div>
+    <button class="nav-item active" type="button" onclick="switchView('home')" title="Home" aria-label="Home" aria-current="page"><span class="nav-symbol" aria-hidden="true">⌂</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" type="button" onclick="switchView('analytics')" title="Analytics" aria-label="Analytics"><span class="nav-symbol" aria-hidden="true">◴</span><span class="nav-label">Analytics</span></button>
+    <button class="nav-item" type="button" onclick="switchView('settings')" title="Settings" aria-label="Settings"><span class="nav-symbol" aria-hidden="true">⚙</span><span class="nav-label">Settings</span></button>
+  </nav>
 
   <div class="main-content">
     <div class="top-bar">
@@ -502,8 +554,8 @@
           <div class="metric-label">Work Hours</div>
           <div class="metric-value" id="metricWorkHours">0h 0m</div>
         </div>
-        <div class="metric-card" style="background:var(--green); color:#000">
-          <div class="metric-label" style="color:rgba(0,0,0,0.6)">Target %</div>
+        <div class="metric-card target-card">
+          <div class="metric-label">Target %</div>
           <div class="metric-value" id="metricTargetPct">0%</div>
         </div>
         <div class="metric-card focus-card">
@@ -650,12 +702,15 @@
 
     function switchView(viewId) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(item => {
+        const isCurrent = item.title.toLowerCase() === viewId;
+        item.classList.toggle('active', isCurrent);
+        if (isCurrent) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
       document.getElementById(viewId + '-view').classList.add('active');
-      const navItems = document.querySelectorAll('.nav-item');
-      if(viewId === 'home') navItems[0].classList.add('active');
-      if(viewId === 'analytics') { navItems[1].classList.add('active'); refreshAnalytics(); }
-      if(viewId === 'settings') { navItems[2].classList.add('active'); renderProjectList(); renderCategoryList(); }
+      if (viewId === 'analytics') refreshAnalytics();
+      if (viewId === 'settings') { renderProjectList(); renderCategoryList(); }
       document.getElementById('viewTitle').textContent = viewId.charAt(0).toUpperCase() + viewId.slice(1);
     }
 
@@ -1001,7 +1056,7 @@
       const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
       const totalMs = activity.length * 30000;
       let position = 0;
-      const colors = ['#a89cff', '#68dbd3', '#f49cba', '#ffbc80', '#7eaaff', '#d5e084'];
+      const colors = ['#f3afc1', '#c4a6e5', '#a1d3c5', '#e5b391', '#9fadd9', '#d779a5'];
       const segments = sortedCats.map(([, time], i) => {
         const start = position;
         position += (time / totalMs) * 100;
@@ -1024,7 +1079,7 @@
       document.getElementById('metricFocusPct').textContent = focusPct;
       const focusRing = document.getElementById('focusRing');
       const focusFill = prodMs
-        ? `conic-gradient(#b5ffe4 0%, #40dbab ${focusPct}, var(--ring-track) ${focusPct})`
+        ? `conic-gradient(#ffe0db 0%, #dd8fb1 ${focusPct}, var(--ring-track) ${focusPct})`
         : 'var(--ring-track)';
       focusRing.style.setProperty('--ring-fill', focusFill);
       document.getElementById('metricTargetPct').textContent = Math.round((totalMs / (8 * 3600000)) * 100) + '%';
