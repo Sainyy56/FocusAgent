@@ -483,6 +483,65 @@
   @media (prefers-reduced-motion: reduce) {
     .view, .session-bar, #nudge-overlay { animation: none; }
   }
+  .planner-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .planner-grid > .card { min-width: 0; height: 100%; }
+  .goal-overview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 16px;
+  }
+  .goal-ring { --ring-size: 116px; }
+  .goal-copy, .planner-empty { color: var(--muted); font-size: 13px; }
+  .planner-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .planner-form .task-input { flex: 1 1 125px; }
+  .planner-form input[type="time"] { flex: 0 0 auto; width: 112px; }
+  .planner-list { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .planner-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .planner-row label { display: flex; gap: 9px; align-items: center; flex: 1; min-width: 0; }
+  .planner-row label, .schedule-title { overflow-wrap: anywhere; }
+  .planner-row input { accent-color: var(--accent); flex-shrink: 0; }
+  .planner-row label:has(input:checked) span { color: var(--muted); text-decoration: line-through; }
+  .planner-time { flex-shrink: 0; color: var(--accent); font: 12px 'JetBrains Mono', monospace; }
+  .schedule-title { flex: 1; min-width: 0; }
+  .analytics-bar { padding: 9px 0; }
+  .analytics-bar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .analytics-bar-label span:first-child { overflow-wrap: anywhere; }
+  .analytics-bar-label span:last-child { flex-shrink: 0; color: var(--muted); }
+  .analytics-meter {
+    display: block;
+    width: 100%;
+    height: 8px;
+    appearance: none;
+    border: 0;
+    border-radius: 99px;
+    background: var(--surface2);
+    overflow: hidden;
+  }
+  .analytics-meter::-webkit-progress-bar { background: var(--surface2); }
+  .analytics-meter::-webkit-progress-value { background: var(--chart-color, var(--accent)); border-radius: 99px; }
+  #appList { --chart-color: var(--accent2); }
+  #projList { --chart-color: var(--green); }
+  @media (max-width: 650px) { .planner-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -519,6 +578,37 @@
             <select class="session-select" id="sessionSelect" onchange="handleSessionChange()"></select>
             <button class="session-toggle" id="sessionBtn" onclick="toggleSession()">Start Session</button>
           </div>
+        </div>
+
+        <div class="planner-grid">
+          <section class="card" aria-labelledby="todayFocusTitle">
+            <div class="card-header"><h2 class="card-title" id="todayFocusTitle">Today’s Focus</h2></div>
+            <div class="goal-overview">
+              <div class="analytics-ring goal-ring" id="goalRing">
+                <div class="ring-center">
+                  <div class="ring-value" id="goalPercent">0%</div>
+                  <div class="ring-caption">Goals complete</div>
+                </div>
+              </div>
+              <p class="goal-copy" id="goalCount" aria-live="polite">No daily goals yet.</p>
+            </div>
+            <ul class="planner-list" id="goalList"></ul>
+            <form class="planner-form" id="goalForm">
+              <input class="task-input" id="goalInput" placeholder="Add a daily goal…" aria-label="Daily goal" maxlength="180" required>
+              <button class="add-btn" type="submit">Add goal</button>
+            </form>
+          </section>
+
+          <section class="card" aria-labelledby="todayScheduleTitle">
+            <div class="card-header"><h2 class="card-title" id="todayScheduleTitle">Today’s Schedule</h2></div>
+            <p class="planner-empty" id="scheduleEmpty">No schedule entries yet.</p>
+            <ul class="planner-list" id="scheduleList"></ul>
+            <form class="planner-form" id="scheduleForm">
+              <input class="task-input" type="time" id="scheduleTime" aria-label="Start time" required>
+              <input class="task-input" id="scheduleInput" placeholder="What’s planned?" aria-label="Schedule entry" maxlength="180" required>
+              <button class="add-btn" type="submit">Add to schedule</button>
+            </form>
+          </section>
         </div>
 
         <div class="home-top">
@@ -632,7 +722,7 @@
           <div id="catList"></div>
         </div>
         <div class="card">
-          <div class="card-header"><div class="card-title">Apps & Sites</div></div>
+          <div class="card-header"><div class="card-title">Top Apps &amp; Sites</div></div>
           <div id="appList"></div>
         </div>
         <div class="card">
@@ -697,6 +787,7 @@
 
     window.onload = async () => {
       updateDate();
+      setupPlanner();
       await loadTasks();
       updateFocusSelect();
       if (!window.electronAPI) {
@@ -709,6 +800,115 @@
       updateSessionUI();
       window.electronAPI.onNudge((data) => showNudge(data));
     };
+
+    function plannerKey() {
+      const date = new Date();
+      return `focusagent.planner.${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+    }
+
+    function readPlanner() {
+      try {
+        const value = JSON.parse(localStorage.getItem(plannerKey()));
+        if (Array.isArray(value?.goals) && Array.isArray(value?.schedule)) return value;
+      } catch (error) {
+        console.error('Could not read today’s planner', error);
+      }
+      return { goals: [], schedule: [] };
+    }
+
+    function updatePlanner(change) {
+      const planner = readPlanner();
+      change(planner);
+      try {
+        localStorage.setItem(plannerKey(), JSON.stringify(planner));
+      } catch (error) {
+        renderPlanner(readPlanner());
+        alert('FocusAgent couldn’t save the planner on this device.');
+        return false;
+      }
+      renderPlanner(planner);
+      return true;
+    }
+
+    function plannerRemoveButton(label, remove) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cat-remove';
+      button.textContent = '×';
+      button.setAttribute('aria-label', `Remove ${label}`);
+      button.onclick = remove;
+      return button;
+    }
+
+    function renderPlanner({ goals, schedule }) {
+      const done = goals.filter(goal => goal.done).length;
+      const percent = goals.length ? Math.round(done / goals.length * 100) : 0;
+      document.getElementById('goalPercent').textContent = `${percent}%`;
+      document.getElementById('goalCount').textContent = goals.length
+        ? `${done} of ${goals.length} goals complete`
+        : 'No daily goals yet.';
+      document.getElementById('goalRing').style.setProperty('--ring-fill', percent
+        ? `conic-gradient(#ffe0db 0%, #e89ab6 ${percent}%, var(--ring-track) ${percent}%)`
+        : 'var(--ring-track)');
+
+      const goalRows = goals.map(goal => {
+        const row = document.createElement('li');
+        row.className = 'planner-row';
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = goal.done;
+        checkbox.onchange = () => updatePlanner(planner => {
+          const current = planner.goals.find(item => item.id === goal.id);
+          if (current) current.done = checkbox.checked;
+        });
+        const text = document.createElement('span');
+        text.textContent = goal.text;
+        label.append(checkbox, text);
+        row.append(label, plannerRemoveButton(goal.text, () => updatePlanner(planner => {
+          planner.goals = planner.goals.filter(item => item.id !== goal.id);
+        })));
+        return row;
+      });
+      document.getElementById('goalList').replaceChildren(...goalRows);
+
+      const scheduleRows = [...schedule].sort((a, b) => a.time.localeCompare(b.time)).map(entry => {
+        const row = document.createElement('li');
+        row.className = 'planner-row';
+        const time = document.createElement('time');
+        time.dateTime = entry.time;
+        time.className = 'planner-time';
+        time.textContent = entry.time;
+        const text = document.createElement('span');
+        text.className = 'schedule-title';
+        text.textContent = entry.text;
+        row.append(time, text, plannerRemoveButton(entry.text, () => updatePlanner(planner => {
+          planner.schedule = planner.schedule.filter(item => item.id !== entry.id);
+        })));
+        return row;
+      });
+      document.getElementById('scheduleEmpty').hidden = scheduleRows.length > 0;
+      document.getElementById('scheduleList').replaceChildren(...scheduleRows);
+    }
+
+    function setupPlanner() {
+      document.getElementById('goalForm').onsubmit = event => {
+        event.preventDefault();
+        const text = document.getElementById('goalInput').value.trim();
+        if (text && updatePlanner(planner => planner.goals.push({ id: crypto.randomUUID(), text, done: false }))) {
+          event.currentTarget.reset();
+        }
+      };
+      document.getElementById('scheduleForm').onsubmit = event => {
+        event.preventDefault();
+        const text = document.getElementById('scheduleInput').value.trim();
+        const time = document.getElementById('scheduleTime').value;
+        if (text && time && updatePlanner(planner => planner.schedule.push({ id: crypto.randomUUID(), text, time }))) {
+          event.currentTarget.reset();
+        }
+      };
+      renderPlanner(readPlanner());
+    }
 
     function showNudge(data) {
       const overlay = document.getElementById('nudge-overlay');
@@ -738,6 +938,10 @@
         else item.removeAttribute('aria-current');
       });
       document.getElementById(viewId + '-view').classList.add('active');
+      if (viewId === 'home') {
+        updateDate();
+        renderPlanner(readPlanner());
+      }
       if (viewId === 'analytics') refreshAnalytics();
       if (viewId === 'settings') { renderProjectList(); renderCategoryList(); }
       document.getElementById('viewTitle').textContent = viewId.charAt(0).toUpperCase() + viewId.slice(1);
@@ -1038,9 +1242,9 @@
         document.getElementById('summaryText').textContent = 'No activity recorded today.';
         document.getElementById('donutChart').style.removeProperty('--ring-fill');
         document.getElementById('focusRing').style.removeProperty('--ring-fill');
-        document.getElementById('catList').innerHTML = '';
-        document.getElementById('appList').innerHTML = '';
-        document.getElementById('projList').innerHTML = '';
+        renderDurationBars('catList', [], 0);
+        renderDurationBars('appList', [], 0);
+        renderDurationBars('projList', [], 0);
         document.getElementById('timelineContainer').textContent = 'No activity recorded today.';
         return;
       }
@@ -1136,10 +1340,38 @@
       focusRing.style.setProperty('--ring-fill', focusFill);
       document.getElementById('metricTargetPct').textContent = Math.round((totalMs / (8 * 3600000)) * 100) + '%';
 
-      // Lists
-      document.getElementById('appList').innerHTML = Object.entries(appCounts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([name, time]) => `<div class="analytics-item"><span>${name}</span><span>${Math.floor(time/60000)}m</span></div>`).join('');
-      document.getElementById('projList').innerHTML = Object.entries(projCounts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([name, time]) => `<div class="analytics-item"><span>${name}</span><span>${Math.floor(time/60000)}m</span></div>`).join('');
-      document.getElementById('catList').innerHTML = sortedCats.slice(0,3).map(([name, time]) => `<div class="analytics-item"><span>${name}</span><span>${Math.floor(time/60000)}m</span></div>`).join('');
+      renderDurationBars('catList', sortedCats.slice(0, 5), totalMs, colors);
+      renderDurationBars('appList', Object.entries(appCounts).sort((a, b) => b[1] - a[1]).slice(0, 5), totalMs);
+      renderDurationBars('projList', Object.entries(projCounts).sort((a, b) => b[1] - a[1]).slice(0, 5), totalMs);
+    }
+
+    function renderDurationBars(id, entries, totalMs, colors = []) {
+      const list = document.getElementById(id);
+      if (!entries.length) {
+        list.textContent = 'No time recorded today.';
+        return;
+      }
+      const bars = entries.map(([name, duration], index) => {
+        const row = document.createElement('div');
+        row.className = 'analytics-bar';
+        const label = document.createElement('div');
+        label.className = 'analytics-bar-label';
+        const title = document.createElement('span');
+        title.textContent = name;
+        const value = document.createElement('span');
+        value.textContent = `${duration / 60000} min`;
+        label.append(title, value);
+
+        const meter = document.createElement('progress');
+        meter.className = 'analytics-meter';
+        meter.max = totalMs;
+        meter.value = duration;
+        meter.setAttribute('aria-label', `${name}, share of recorded time today`);
+        if (colors.length) meter.style.setProperty('--chart-color', colors[index % colors.length]);
+        row.append(label, meter);
+        return row;
+      });
+      list.replaceChildren(...bars);
     }
 
     async function saveSettings() {
