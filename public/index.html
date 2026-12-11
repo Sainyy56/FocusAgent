@@ -738,6 +738,58 @@
   .tag-medium { background: #ad78403b; color: var(--orange); }
   .tag-low { background: #4775a637; color: var(--blue); }
   #nudge-overlay { background: var(--primary); color: var(--ink); border-color: var(--glass-highlight); }
+  .sidebar-logo { gap: 10px; margin-bottom: 21px; letter-spacing: -0.015em; }
+  .brand-mark {
+    border: 1px solid var(--glass-highlight);
+    box-shadow: inset 0 1px var(--glass-highlight), 0 4px 16px var(--glass-glow);
+  }
+  .brand-mark svg, .nav-symbol svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nav-item {
+    position: relative;
+    gap: 9px;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .nav-symbol {
+    display: grid;
+    place-items: center;
+    flex: 0 0 27px;
+    height: 27px;
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--accent);
+  }
+  .nav-item.active {
+    border-color: var(--glass-hover);
+    box-shadow: inset 0 1px var(--glass-highlight), 0 4px 14px var(--glass-shadow);
+  }
+  .nav-item.active::after {
+    content: '';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    width: 4px;
+    height: 14px;
+    border-radius: 99px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--glass-glow);
+    transform: translateY(-50%);
+  }
+  .nav-item.active .nav-symbol {
+    background: var(--primary);
+    color: var(--ink);
+  }
+  @media (max-width: 800px) {
+    .nav-item { padding-inline: 0; }
+    .nav-item.active::after { right: 2px; width: 2px; }
+  }
 </style>
 </head>
 <body>
@@ -749,10 +801,33 @@
   </div>
 
   <nav class="sidebar" aria-label="FocusAgent">
-    <div class="sidebar-logo"><span class="brand-mark" aria-hidden="true">F</span><span class="nav-label">FocusAgent</span></div>
-    <button class="nav-item active" type="button" onclick="switchView('home')" title="Home" aria-label="Home" aria-current="page"><span class="nav-symbol" aria-hidden="true">⌂</span><span class="nav-label">Home</span></button>
-    <button class="nav-item" type="button" onclick="switchView('analytics')" title="Analytics" aria-label="Analytics"><span class="nav-symbol" aria-hidden="true">◴</span><span class="nav-label">Analytics</span></button>
-    <button class="nav-item" type="button" onclick="switchView('settings')" title="Settings" aria-label="Settings"><span class="nav-symbol" aria-hidden="true">⚙</span><span class="nav-label">Settings</span></button>
+    <div class="sidebar-logo">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M9 4H6a2 2 0 0 0-2 2v3m11-5h3a2 2 0 0 1 2 2v3M4 15v3a2 2 0 0 0 2 2h3m11-5v3a2 2 0 0 1-2 2h-3"/>
+          <circle cx="12" cy="12" r="3.25"/>
+        </svg>
+      </span>
+      <span class="nav-label">FocusAgent</span>
+    </div>
+    <button class="nav-item active" type="button" onclick="switchView('home')" title="Home" aria-label="Home" aria-current="page">
+      <span class="nav-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m3.5 10.5 8.5-7 8.5 7V19a1 1 0 0 1-1 1h-5v-5h-5v5h-5a1 1 0 0 1-1-1z"/></svg>
+      </span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" type="button" onclick="switchView('analytics')" title="Analytics" aria-label="Analytics">
+      <span class="nav-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 4v14a2 2 0 0 0 2 2h14M8 15v-3m5 3V8m5 7V5"/></svg>
+      </span>
+      <span class="nav-label">Analytics</span>
+    </button>
+    <button class="nav-item" type="button" onclick="switchView('settings')" title="Settings" aria-label="Settings">
+      <span class="nav-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h3m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
+      </span>
+      <span class="nav-label">Settings</span>
+    </button>
   </nav>
 
   <div class="main-content">
