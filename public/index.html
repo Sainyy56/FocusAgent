@@ -37,6 +37,7 @@
     --ink: #133039;
     --ring-start: #ccf4eb;
     --ring-end: #73b6cf;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23f1f8fa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --glass-highlight: #d5f0ff30;
     --glass-shadow: #03101844;
     --glass-glow: #75c5d438;
@@ -655,6 +656,7 @@
     --ink: #232849;
     --ring-start: #7bc6df;
     --ring-end: #7362af;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23222c43' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --glass-highlight: #ffffffeb;
     --glass-shadow: #52698f28;
     --glass-glow: #8db0e27a;
@@ -710,6 +712,17 @@
     box-shadow: inset 0 1px var(--glass-highlight);
   }
   input::placeholder { color: var(--muted); opacity: 1; }
+  select.session-select,
+  select.priority-select {
+    appearance: none;
+    background-image: var(--select-chevron), var(--glass-control);
+    background-position: right 12px center, center;
+    background-repeat: no-repeat;
+    background-size: 14px 14px, 100% 100%;
+    padding-inline: 12px 36px;
+    min-height: 36px;
+    line-height: 1.25;
+  }
   select option { background: var(--surface); color: var(--text); }
   .target-card { background: radial-gradient(ellipse at 50% 100%, var(--glass-target), transparent 78%), var(--panel); }
   .target-card .metric-value { color: var(--accent); }
